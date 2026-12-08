@@ -45,19 +45,48 @@ namespace DiakokJSON
         }
         public class Nev
         {
+            public Nev(string keresztnév, string vezetéknév)
+            {
+                this.keresztnév = keresztnév;
+                this.vezetéknév = vezetéknév;
+            }
+
             public string keresztnév { get; set; }
             public string vezetéknév { get; set; }
+
+            public override string ToString()
+            {
+                return vezetéknév+"" + keresztnév;
+            }
         }
         public MainWindow()
         {
             InitializeComponent();
         }
-
+        List<Diak> diakok;
         private void feldolgozas(object sender, RoutedEventArgs e)
         {
             string jsonfile = File.ReadAllText("diakok.json");
             MessageBox.Show(jsonfile);
-            List < Diak > diakok = JsonSerializer.Deserialize<List<Diak>>(jsonfile);
+            diakok = JsonSerializer.Deserialize<List<Diak>>(jsonfile);
+            dataGrid.ItemsSource = diakok;
+        }
+
+        private void hozzaadas(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Nev nev = new Nev(keresztnev.Text, vezeteknev.Text);
+                Diak ujdiak = new Diak(nev, telefonszam.Text, email.Text, int.Parse(zsebpenz.Text), telefontípus.Text);
+                diakok.Add(ujdiak);
+                dataGrid.Items.Refresh();
+                string fajlba = JsonSerializer.Serialize<List<Diak>>(diakok);
+                File.WriteAllText("diakok.json", fajlba);
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
     }
 }
