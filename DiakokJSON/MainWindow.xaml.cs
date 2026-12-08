@@ -81,17 +81,33 @@ namespace DiakokJSON
                 Diak ujdiak = new Diak(nev, telefonszam.Text, email.Text, int.Parse(zsebpenz.Text), telefontípus.Text);
                 diakok.Add(ujdiak);
                 dataGrid.Items.Refresh();
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                };
-                string fajlba = JsonSerializer.Serialize<List<Diak>>(diakok, options);
-                File.WriteAllText("diakok.json", fajlba);
+                jsonkiiras();
+
+               
             }
             catch(Exception ex)
             {
                 MessageBox.Show(ex.Message);
+            }
+        }
+        private void jsonkiiras()
+        {
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+            string fajlba = JsonSerializer.Serialize<List<Diak>>(diakok, options);
+            File.WriteAllText("diakok.json", fajlba);
+        }
+
+        private void torles(object sender, RoutedEventArgs e)
+        {
+            if(dataGrid.SelectedItem is Diak)
+            {
+                diakok.Remove((Diak)dataGrid.SelectedItem);
+                dataGrid.Items.Refresh();
+                jsonkiiras();
             }
         }
     }
